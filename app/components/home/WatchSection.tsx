@@ -2,7 +2,20 @@
 
 import { Play } from "lucide-react";
 import Image from "next/image";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+
+const YT_ORIGIN = "https://www.youtube.com";
+
+/** Sends a command to an embedded player. Needs `enablejsapi=1` on the embed;
+    talks to the iframe directly, so no YouTube API script is loaded. */
+function ytCommand(frame: HTMLIFrameElement | null, func: "pauseVideo") {
+  frame?.contentWindow?.postMessage(JSON.stringify({ event: "command", func, args: [] }), YT_ORIGIN);
+}
+
+/** Asks the player to start posting state changes back to this page */
+function ytListen(frame: HTMLIFrameElement | null, id: string) {
+  frame?.contentWindow?.postMessage(JSON.stringify({ event: "listening", id, channel: "widget" }), YT_ORIGIN);
+}
 
 type Short = {
   id: string;
@@ -12,6 +25,12 @@ type Short = {
 };
 
 const SHORTS: Short[] = [
+  {
+    id: "b_QI7MPNxtI",
+    label: "Facial profile balancing",
+    title: "We don't change you. We bring out what's hidden.",
+    tone: "bg-[#e4edf1]",
+  },
   {
     id: "nJpj2B81yHE",
     label: "Facial profile balancing",
@@ -24,9 +43,18 @@ const SHORTS: Short[] = [
     title: "A natural hairline, restored step by step.",
     tone: "bg-[#efe6ea]",
   },
+  {
+    id: "I-H5nke67J0",
+    label: "Scalp bumps & AKN",
+    title: "Why scalp bumps are so hard to treat.",
+    tone: "bg-[#f0e9e2]",
+  },
 ];
 
 export function WatchSection() {
+  // Only one short plays at a time; starting another pauses the rest
+  const [activeId, setActiveId] = useState<string | null>(null);
+
   return (
     <section id="watch" className="bg-[#f7f4f0] [.thread-page_&]:bg-[#f7f4f0]/70 py-[70px] md:py-[100px]">
       <div className="mx-auto max-w-[1160px] px-[20px] md:px-[40px]">
@@ -44,9 +72,17 @@ export function WatchSection() {
           </p>
         </div>
 
-        <div className="grid gap-[14px] sm:grid-cols-2 md:mx-auto md:max-w-[840px] md:gap-[18px]">
+        {/* Phones get a swipeable row: four stacked shorts would be a very long
+            scroll, and a 2-up grid makes the inline player too small to use.
+            Tablet and desktop get a 2×2 grid (four across made them too small). */}
+        <div className="-mx-[20px] flex snap-x snap-mandatory scroll-px-[20px] gap-[14px] overflow-x-auto px-[20px] pb-[4px] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:mx-auto md:grid md:max-w-[840px] md:grid-cols-2 md:gap-[18px] md:overflow-visible md:px-0 md:pb-0">
           {SHORTS.map((short) => (
-            <ShortCard key={short.id} short={short} />
+            <ShortCard
+              key={short.id}
+              short={short}
+              active={activeId === short.id}
+              onPlay={setActiveId}
+            />
           ))}
         </div>
 
@@ -67,17 +103,79 @@ export function WatchSection() {
   );
 }
 
-function ShortCard({ short }: { short: Short }) {
-  const [playing, setPlaying] = useState(false);
+function ShortCard({
+  short,
+  active,
+  onPlay,
+}: {
+  short: Short;
+  active: boolean;
+  onPlay: (id: string) => void;
+}) {
+  // Once started, the iframe stays mounted so a paused video keeps its place.
+  // Pausing itself is YouTube's own control (tap the video).
+  const [started, setStarted] = useState(false);
+  const frameRef = useRef<HTMLIFrameElement>(null);
+  const cardRef = useRef<HTMLElement>(null);
   const thumbnail = `https://i.ytimg.com/vi/${short.id}/hqdefault.jpg`;
-  const embedUrl = `https://www.youtube.com/embed/${short.id}?autoplay=1&rel=0`;
+
+  // Another short started: pause this one
+  useEffect(() => {
+    if (started && !active) ytCommand(frameRef.current, "pauseVideo");
+  }, [started, active]);
+
+  // Pause once it's mostly out of view, e.g. swiped away in the mobile row,
+  // where it would otherwise keep playing with no way to reach its controls
+  useEffect(() => {
+    const card = cardRef.current;
+    if (!started || !card) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.intersectionRatio < 0.5) ytCommand(frameRef.current, "pauseVideo");
+      },
+      { threshold: [0, 0.5] }
+    );
+    observer.observe(card);
+    return () => observer.disconnect();
+  }, [started]);
+
+  // Resuming with YouTube's own play control happens inside the cross-origin
+  // iframe, so listen for the player's state reports (1 = playing) to make it
+  // the active short and pause the others
+  useEffect(() => {
+    if (!started) return;
+    const onMessage = (e: MessageEvent) => {
+      if (e.origin !== YT_ORIGIN || e.source !== frameRef.current?.contentWindow) return;
+      let data: { event?: string; info?: unknown } | null = null;
+      try {
+        data = typeof e.data === "string" ? JSON.parse(e.data) : null;
+      } catch {
+        return;
+      }
+      const state =
+        data?.event === "onStateChange"
+          ? data.info
+          : data?.event === "infoDelivery"
+            ? (data.info as { playerState?: number } | undefined)?.playerState
+            : undefined;
+      if (state === 1) onPlay(short.id);
+    };
+    window.addEventListener("message", onMessage);
+    return () => window.removeEventListener("message", onMessage);
+  }, [started, onPlay, short.id]);
 
   return (
-    <figure className={`motion-card motion-lift ${short.tone} overflow-hidden rounded-[8px] p-[14px]`}>
+    <figure
+      ref={cardRef}
+      className={`motion-card motion-lift ${short.tone} w-[72%] shrink-0 snap-start overflow-hidden rounded-[8px] p-[14px] sm:w-[44%] md:w-auto`}
+    >
       <div className="relative aspect-[3/4] overflow-hidden rounded-[8px] bg-white/35">
-        {playing ? (
+        {started ? (
           <iframe
-            src={embedUrl}
+            ref={frameRef}
+            // the player only reports its state once told someone is listening
+            onLoad={() => ytListen(frameRef.current, short.id)}
+            src={`${YT_ORIGIN}/embed/${short.id}?autoplay=1&rel=0&playsinline=1&enablejsapi=1&origin=${encodeURIComponent(window.location.origin)}`}
             title={short.label}
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
             allowFullScreen
@@ -86,7 +184,10 @@ function ShortCard({ short }: { short: Short }) {
         ) : (
           <button
             type="button"
-            onClick={() => setPlaying(true)}
+            onClick={() => {
+              setStarted(true);
+              onPlay(short.id);
+            }}
             aria-label={`Play video: ${short.label}`}
             className="group absolute inset-0 block h-full w-full"
           >
@@ -94,7 +195,7 @@ function ShortCard({ short }: { short: Short }) {
               src={thumbnail}
               alt={short.label}
               fill
-              sizes="(min-width: 768px) 540px, calc(100vw - 76px)"
+              sizes="(min-width: 768px) 400px, 72vw"
               loading="lazy"
               className="absolute inset-0 h-full w-full object-cover object-[50%_30%] transition-transform duration-500 group-hover:scale-[1.04]"
             />
