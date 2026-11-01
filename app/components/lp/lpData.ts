@@ -237,12 +237,12 @@ export const LP_SERVICES: LpService[] = [
       "Relaxing, results-driven session",
     ],
     expect: [
-      { title: "Book your facial", desc: "Pick a clinic and time — sessions run about 60 minutes." },
+      { title: "Book your facial", desc: "Pick a clinic and time — sessions run about 30 minutes." },
       { title: "Cleanse & treat", desc: "A deep-cleansing, hydrating facial tailored to your skin." },
       { title: "Glow & aftercare", desc: "Leave glowing, with simple aftercare to keep the results." },
     ],
     faqs: [
-      { q: "How long is a session?", a: "Around 60 minutes — we'll confirm the exact time when you book." },
+      { q: "How long is a session?", a: "Around 30 minutes — we'll confirm the exact time when you book." },
       { q: "Is there any downtime?", a: "Typically none — most people leave glowing and go straight back to their day." },
       { q: "How often should I come?", a: "We'll suggest a rhythm based on your skin type and goals." },
     ],
