@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ArrowRight, BadgeCheck, Check, ChevronRight, MapPin } from "lucide-react";
 import WhatsAppIcon from "@/app/components/WhatsAppIcon";
 import LandingBooking from "./LandingBooking";
-import { waLink, type LpService } from "./lpData";
+import { DEFAULT_TRUST_LINE, waLink, type LpService } from "./lpData";
 import { LOCATIONS, PHONE_DISPLAY, PHONE_TEL } from "@/app/components/home/homeData";
 
 export default function LandingPage({ service }: { service: LpService }) {
@@ -83,7 +83,7 @@ export default function LandingPage({ service }: { service: LpService }) {
 
             <p className="mt-[18px] flex items-center gap-[8px] text-[13px] font-medium text-[#6f6a64]">
               <BadgeCheck className="h-[16px] w-[16px] shrink-0 text-[var(--color-clinic-teal)]" aria-hidden />
-              Led by Dr. Ral Abana, GMC (UK) · Non-surgical · Lagos &amp; Abuja
+              {service.trustLine ?? DEFAULT_TRUST_LINE}
             </p>
           </div>
 
@@ -167,6 +167,100 @@ export default function LandingPage({ service }: { service: LpService }) {
                 </div>
               </div>
             ))}
+          </div>
+        </section>
+      )}
+
+      {/* Treatments: grouped rows, one image per group, so a long list
+          doesn't become a wall of cards. Image sits above its list on mobile
+          and alternates sides on desktop. */}
+      {service.treatments && (
+        <section className="bg-white py-[52px] md:py-[70px]">
+          <div className="mx-auto max-w-[1080px] px-5 md:px-8">
+            <p className="mb-[10px] text-center text-[12px] font-bold uppercase tracking-[0.14em] text-[var(--color-clinic-teal)]">
+              Treatments
+            </p>
+            <h2 className="mb-[14px] text-center text-[28px] font-semibold leading-[1.15] tracking-[-0.02em] text-[var(--color-clinic-navy)] md:text-[38px]">
+              {service.treatments.title}
+            </h2>
+            <p className="mx-auto max-w-[620px] text-center text-[16px] leading-[1.7] text-[#5f5b55]">
+              {service.treatments.intro}
+            </p>
+
+            <div className="mt-[36px] grid gap-[44px] md:mt-[52px] md:gap-[64px]">
+              {service.treatments.groups.map((group, gi) => {
+                const offset = service.treatments!.groups
+                  .slice(0, gi)
+                  .reduce((n, g) => n + g.items.length, 0);
+                return (
+                  <div key={group.title} className="grid items-center gap-[22px] md:grid-cols-2 md:gap-[48px]">
+                    <div
+                      className={`relative aspect-[4/3] overflow-hidden rounded-[14px] bg-[#e4f1f2] ${
+                        gi % 2 === 1 ? "md:order-2" : ""
+                      }`}
+                    >
+                      <Image
+                        src={group.image}
+                        alt={group.imageAlt}
+                        fill
+                        sizes="(min-width: 768px) 500px, 100vw"
+                        className="object-cover"
+                      />
+                    </div>
+                    <div>
+                      <h3 className="text-[22px] font-semibold tracking-[-0.01em] text-[var(--color-clinic-navy)] md:text-[24px]">
+                        {group.title}
+                      </h3>
+                      <ol className="mt-[4px]">
+                        {group.items.map((item, i) => (
+                          <li
+                            key={item.title}
+                            className="flex gap-[14px] border-b border-[#e6ece7] py-[16px] last:border-b-0 last:pb-0"
+                          >
+                            <span className="mt-[2px] text-[13px] font-bold tabular-nums text-[var(--color-clinic-teal)]">
+                              {String(offset + i + 1).padStart(2, "0")}
+                            </span>
+                            <div>
+                              <h4 className="text-[16px] font-bold text-[var(--color-clinic-navy)] md:text-[17px]">
+                                {item.title}
+                              </h4>
+                              <p className="mt-[4px] text-[14px] leading-[1.6] text-[#65716e]">{item.desc}</p>
+                            </div>
+                          </li>
+                        ))}
+                      </ol>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* Specialist team */}
+      {service.team && (
+        <section className="bg-[#eef2ef] py-[52px] md:py-[70px]">
+          <div className="mx-auto grid max-w-[1080px] items-center gap-[26px] px-5 md:grid-cols-[1.15fr_1fr] md:gap-[48px] md:px-8">
+            <div className="text-center md:order-2 md:text-left">
+              <p className="mb-[10px] text-[12px] font-bold uppercase tracking-[0.14em] text-[var(--color-clinic-teal)]">
+                Care team
+              </p>
+              <h2 className="mb-[14px] text-[28px] font-semibold leading-[1.15] tracking-[-0.02em] text-[var(--color-clinic-navy)] md:text-[38px]">
+                {service.team.title}
+              </h2>
+              <p className="mx-auto max-w-[520px] text-[16px] leading-[1.7] text-[#5f5b55] md:mx-0">
+                {service.team.body}
+              </p>
+            </div>
+            <Image
+              src={service.team.image}
+              alt={service.team.imageAlt}
+              width={service.team.width}
+              height={service.team.height}
+              sizes="(min-width: 768px) 560px, 100vw"
+              className="h-auto w-full rounded-[14px]"
+            />
           </div>
         </section>
       )}

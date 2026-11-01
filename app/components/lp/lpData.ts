@@ -51,6 +51,44 @@ export interface LpService {
       renders only when this list is non-empty. */
   results?: LpResult[];
   about?: LpAbout;
+  treatments?: LpTreatments;
+  team?: LpTeam;
+  /** Overrides the credential line under the hero CTAs (default says
+      "Non-surgical", which is wrong for services that include surgery) */
+  trustLine?: string;
+}
+
+export const DEFAULT_TRUST_LINE = "Led by Dr. Ral Abana, GMC (UK) · Non-surgical · Lagos & Abuja";
+
+export interface LpTreatment {
+  title: string;
+  desc: string;
+}
+
+/** A themed set of treatments shown beside one image. Rows alternate image
+    side on desktop; items are numbered continuously across groups. */
+export interface LpTreatmentGroup {
+  title: string;
+  /** Rendered at 4:3, so crop the source to 4:3 to control the framing */
+  image: string;
+  imageAlt: string;
+  items: LpTreatment[];
+}
+
+export interface LpTreatments {
+  title: string;
+  intro: string;
+  groups: LpTreatmentGroup[];
+}
+
+export interface LpTeam {
+  title: string;
+  body: string;
+  image: string;
+  imageAlt: string;
+  /** Intrinsic size, so a group photo shows uncropped */
+  width: number;
+  height: number;
 }
 
 export const LP_SERVICES: LpService[] = [
@@ -60,12 +98,12 @@ export const LP_SERVICES: LpService[] = [
     metaTitle: "Hair Restoration in Lagos & Abuja | Reverse Aesthetics",
     metaDescription:
       "Natural hair restoration in Lagos & Abuja — transplant, non-surgical regeneration, and hairline design by a medical-led team. Book your assessment.",
-    eyebrow: "Hair Restoration · Lagos & Abuja",
-    h1: "Restore your hairline. Naturally.",
+    eyebrow: "Hair Restoration & Scalp Health · Lagos & Abuja",
+    h1: "Restore your confidence.",
     subcopy:
-      "Surgical and non-surgical hair restoration with natural density and a hairline designed around your face — led by Reverse Aesthetics' medical team.",
-    image: "/images/services/service-hair-restoration-square.avif",
-    imageAlt: "Hairline design marked during a hair restoration consultation",
+      "Give your hair the attention it deserves. At Reverse Aesthetics™, we combine medical expertise, regenerative approaches and evolving advancements in hair restoration to offer a range of non-surgical options for hair and scalp care.",
+    image: "/images/hair-restoration/scalp-exam-hero.avif",
+    imageAlt: "A specialist examining a patient's scalp with a handheld trichoscope",
     benefits: [
       "Natural-looking density and hairline design",
       "Surgical transplant & non-surgical regeneration",
@@ -83,6 +121,79 @@ export const LP_SERVICES: LpService[] = [
       { q: "How long is recovery?", a: "It varies by procedure. We outline recovery and aftercare clearly before we begin." },
     ],
     waMessage: "Hi Reverse Aesthetics, I'd like to book a Hair Restoration assessment.",
+    // The clinic performs surgical transplants, so not "Non-surgical"
+    trustLine: "Led by Dr. Ral Abana, GMC (UK) · Specialist team · Lagos & Abuja",
+    treatments: {
+      title: "Our hair restoration treatments",
+      intro:
+        "Our team of specialists provides personalised assessments and treatment plans tailored to individual hair concerns and scalp conditions.",
+      groups: [
+        {
+          title: "Regenerative treatments",
+          image: "/images/hair-restoration/regenerative-treatment.avif",
+          imageAlt: "A Reverse Aesthetics clinician performing a regenerative scalp treatment",
+          items: [
+            {
+              title: "PRP Hair Restoration",
+              desc: "Platelet-Rich Plasma (PRP) uses components derived from your own blood as part of a regenerative approach to scalp care. It may help support hair growth and improve hair density in suitable candidates.",
+            },
+            {
+              title: "Exosome Hair Restoration",
+              desc: "An emerging regenerative approach exploring the use of cell-signalling particles in hair and scalp care. Treatment suitability and the available evidence are assessed carefully before recommendations are made.",
+            },
+            {
+              title: "Stem Cell-Based Hair Treatments",
+              desc: "Explore regenerative approaches being investigated for hair restoration and scalp health. Our specialists assess the available treatment options, suitability and clinical evidence before recommending an approach.",
+            },
+          ],
+        },
+        {
+          title: "Scalp health & assessment",
+          image: "/images/hair-restoration/trichology-assessment.avif",
+          imageAlt: "A trichoscope examining hair follicles, magnified on a tablet screen",
+          items: [
+            {
+              title: "Treatment of Scalp Conditions",
+              desc: "We assess and manage a range of scalp concerns, including scalp bumps, inflammation, itching, flaking and Acne Keloidalis Nuchae (AKN), with individualised treatment plans.",
+            },
+            {
+              title: "Trichology & Hair Loss Assessment",
+              desc: "Understanding the cause of hair loss is the first step towards appropriate care. Our specialists offer scalp examinations and hair assessments to help identify potential causes and guide personalised treatment recommendations.",
+            },
+          ],
+        },
+      ],
+    },
+    team: {
+      title: "Our specialist team",
+      body: "Our team of highly trained doctors and specialists is available to guide you through your hair restoration journey. We combine clinical experience, detailed assessments and personalised care to help you make informed decisions about your hair and scalp health.",
+      image: "/images/team/clinical-team.avif",
+      imageAlt: "The Reverse Aesthetics clinical team at the clinic",
+      width: 1412,
+      height: 784,
+    },
+    results: [
+      {
+        label: "Fuller hairline",
+        image: "/images/results/hair-restoration-4.avif",
+        imageAlt: "Before and after hair restoration at Reverse Aesthetics, showing receded temples filled into a fuller hairline",
+      },
+      {
+        label: "Hairline regrowth",
+        image: "/images/results/hair-restoration.avif",
+        imageAlt: "Before and after hair restoration at Reverse Aesthetics, showing regrowth along a receding front hairline",
+      },
+      {
+        label: "Temple regrowth",
+        image: "/images/results/hair-restoration-2.avif",
+        imageAlt: "Before and after hair restoration at Reverse Aesthetics, showing hair regrown over a thinning temple",
+      },
+      {
+        label: "Restored density",
+        image: "/images/results/hair-restoration-3.avif",
+        imageAlt: "Before and after hair restoration at Reverse Aesthetics, showing a sparse scalp restored to fuller density",
+      },
+    ],
   },
   {
     slug: "dermal-fillers",
