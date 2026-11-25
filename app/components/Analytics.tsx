@@ -1,7 +1,9 @@
 "use client";
 
 import Script from "next/script";
+import { useEffect } from "react";
 import { usePathname } from "next/navigation";
+import { track } from "@/app/lib/track";
 
 /**
  * Ad and analytics tags: Google Tag Manager (or GA4) and the Meta Pixel.
@@ -26,6 +28,11 @@ import { usePathname } from "next/navigation";
  * hook, because fbevents.js already fires PageView on history.pushState, and
  * adding one would double-count every client-side navigation.
  *
+ * WhatsApp leads are counted here too, by one click listener on the document,
+ * not per button. The site has ~30 WhatsApp links, most of them in server
+ * components that can't take an onClick, and per-button tracking had left all
+ * but one of them uncounted. Any new WhatsApp button is covered automatically.
+ *
  * Privacy: this is a clinic, and treatment interest is readable from the URL
  * (/lp/hair-restoration). The tags are kept off the patient CRM, the intake
  * form and the auth callback, which hold names, phone numbers and treatment
@@ -37,6 +44,26 @@ const GTM_ID = process.env.NEXT_PUBLIC_GTM_ID;
 const META_PIXEL_ID = process.env.NEXT_PUBLIC_META_PIXEL_ID;
 
 const UNTRACKED_PREFIXES = ["/admin", "/intake", "/auth"];
+
+function isUntracked(pathname: string) {
+  return UNTRACKED_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`));
+}
+
+/**
+ * A WhatsApp link to a phone number, which on the public site means a message
+ * to the clinic. Excludes the blog's share links (`wa.me/?text=…`), which have
+ * no number. Those are a reader forwarding an article, not a lead.
+ */
+function isWhatsAppLead(href: string) {
+  try {
+    const url = new URL(href, window.location.href);
+    if (url.hostname === "wa.me") return /^\/\d+/.test(url.pathname);
+    if (url.hostname === "api.whatsapp.com") return url.searchParams.has("phone");
+    return false;
+  } catch {
+    return false;
+  }
+}
 
 const GTAG_STUB = `window.dataLayer = window.dataLayer || [];
 function gtag(){dataLayer.push(arguments);}
@@ -98,11 +125,22 @@ fbq('track', 'PageView');`}
 export default function Analytics() {
   const pathname = usePathname() ?? "";
 
+  useEffect(() => {
+    function onClick(event: MouseEvent) {
+      const link = (event.target as Element | null)?.closest?.("a[href]");
+      if (!link || isUntracked(window.location.pathname)) return;
+      if (isWhatsAppLead((link as HTMLAnchorElement).href)) track("whatsapp_click");
+    }
+    // Capture phase, so a button that stops propagation still gets counted.
+    document.addEventListener("click", onClick, true);
+    return () => document.removeEventListener("click", onClick, true);
+  }, []);
+
   // Only guards the first page load. Once the tags are in, client-side
   // navigation keeps them. That's fine because no public page links into
   // these routes. They are reached by direct URL, login redirect or a
   // WhatsApp link.
-  if (UNTRACKED_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`))) {
+  if (isUntracked(pathname)) {
     return null;
   }
 

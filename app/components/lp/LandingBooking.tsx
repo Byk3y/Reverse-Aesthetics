@@ -111,7 +111,6 @@ export default function LandingBooking({
             href={wa}
             target="_blank"
             rel="noreferrer"
-            onClick={() => track("whatsapp_click", { service: treatmentLabel, clinic: clinic.city })}
             className="mt-[18px] inline-flex h-[46px] items-center justify-center gap-[9px] rounded-full bg-[var(--color-clinic-teal)] px-[24px] text-[12px] font-semibold uppercase tracking-[0.1em] text-white transition-colors hover:bg-[var(--color-clinic-teal-dark)]"
           >
             Book {clinic.city} on WhatsApp
@@ -126,7 +125,6 @@ export default function LandingBooking({
           href={wa}
           target="_blank"
           rel="noreferrer"
-          onClick={() => track("whatsapp_click", { service: treatmentLabel, clinic: clinic.city })}
           className="inline-flex items-center gap-[7px] text-[14px] font-semibold text-[var(--color-clinic-teal)] hover:text-[var(--color-clinic-teal-dark)]"
         >
           <WhatsAppIcon className="h-[16px] w-[16px]" />

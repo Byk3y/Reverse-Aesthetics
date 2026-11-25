@@ -4,7 +4,8 @@
  * Safe no-op until the tags in app/components/Analytics.tsx are switched on.
  * Events and where they should be mapped:
  *   - "booking_submitted"  → a completed Cal.com booking (primary conversion)
- *   - "whatsapp_click"     → WhatsApp lead (secondary conversion)
+ *   - "whatsapp_click"     → WhatsApp lead (fired site-wide by the click
+ *                            listener in Analytics.tsx, not per button)
  *   - "book_click"         → intent (scrolled to the booking widget)
  *
  * Google receives every event by name; conversions are configured on their
