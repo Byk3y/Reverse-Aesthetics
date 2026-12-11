@@ -29,6 +29,9 @@ export interface BookingClinic {
   id: "lagos" | "abuja";
   city: string;
   address: string;
+  /** This clinic's own line — patients are told to call the clinic they chose */
+  phoneDisplay: string;
+  phoneTel: string;
   /** Cal.com username for this city's account */
   calUser: string;
   /** Flip to true once the Cal.com account + events for this city are live */
@@ -40,6 +43,8 @@ export const BOOKING_CLINICS: BookingClinic[] = [
     id: "lagos",
     city: "Lagos",
     address: LOCATIONS[0].address,
+    phoneDisplay: LOCATIONS[0].phoneDisplay,
+    phoneTel: LOCATIONS[0].phoneTel,
     calUser: "reverse-aesthetics",
     calReady: true,
   },
@@ -47,6 +52,8 @@ export const BOOKING_CLINICS: BookingClinic[] = [
     id: "abuja",
     city: "Abuja",
     address: LOCATIONS[1].address,
+    phoneDisplay: LOCATIONS[1].phoneDisplay,
+    phoneTel: LOCATIONS[1].phoneTel,
     calUser: "reverse-aesthetics-abuja",
     calReady: true,
   },

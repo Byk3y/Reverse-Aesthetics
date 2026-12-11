@@ -10,6 +10,7 @@ import BookingStepper from "./BookingStepper";
 import OptionCardGroup from "./OptionCardGroup";
 import CalPopupButton from "./CalPopupButton";
 import CalInline from "./CalInline";
+import ClinicCallLine from "./ClinicCallLine";
 import {
   BOOKING_CLINICS,
   TREATMENTS,
@@ -18,7 +19,6 @@ import {
   findClinic,
   findTreatment,
 } from "./bookingData";
-import { PHONE_DISPLAY } from "@/app/components/home/homeData";
 import { track } from "@/app/lib/track";
 
 /**
@@ -310,11 +310,11 @@ export default function BookingWizard() {
                   Book {clinic.city} on WhatsApp
                   <WhatsAppIcon variant="mono" className="h-[16px] w-[16px]" />
                 </a>
-                <p className="mt-[14px] text-[13px] text-[#8a857e]">
-                  Or call us at {PHONE_DISPLAY}
-                </p>
               </div>
             )}
+
+            {/* Outside the calReady/isDesktop branches so every path shows it */}
+            <ClinicCallLine clinic={clinic} className="mt-[16px] text-center" />
           </div>
         )}
       </div>

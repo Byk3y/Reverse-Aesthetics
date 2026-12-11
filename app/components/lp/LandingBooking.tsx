@@ -5,8 +5,8 @@ import { ArrowRight, Check, MapPin } from "lucide-react";
 import WhatsAppIcon from "@/app/components/WhatsAppIcon";
 import CalPopupButton from "@/app/components/booking/CalPopupButton";
 import CalInline from "@/app/components/booking/CalInline";
+import ClinicCallLine from "@/app/components/booking/ClinicCallLine";
 import { BOOKING_CLINICS, calLinkFor } from "@/app/components/booking/bookingData";
-import { PHONE_DISPLAY } from "@/app/components/home/homeData";
 import { waLink } from "./lpData";
 import { track } from "@/app/lib/track";
 
@@ -130,7 +130,7 @@ export default function LandingBooking({
           <WhatsAppIcon className="h-[16px] w-[16px]" />
           Prefer to chat? Book on WhatsApp
         </a>
-        <span className="text-[12px] text-[#8a857e]">Or call us at {PHONE_DISPLAY}</span>
+        <ClinicCallLine clinic={clinic} />
       </div>
     </div>
   );

@@ -1,10 +1,10 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, BadgeCheck, Check, ChevronRight, MapPin } from "lucide-react";
+import { ArrowRight, BadgeCheck, Check, ChevronRight, MapPin, Phone } from "lucide-react";
 import WhatsAppIcon from "@/app/components/WhatsAppIcon";
 import LandingBooking from "./LandingBooking";
 import { DEFAULT_TRUST_LINE, waLink, type LpService } from "./lpData";
-import { LOCATIONS, PHONE_DISPLAY, PHONE_TEL } from "@/app/components/home/homeData";
+import { LOCATIONS } from "@/app/components/home/homeData";
 
 export default function LandingPage({ service }: { service: LpService }) {
   const wa = waLink(service.waMessage);
@@ -14,8 +14,39 @@ export default function LandingPage({ service }: { service: LpService }) {
       className="min-h-screen bg-white text-[var(--color-clinic-navy)]"
       style={{ fontFamily: "var(--font-body), sans-serif" }}
     >
+      {/* Call strip: both clinic lines, labelled, one tap to dial, pinned so
+          the numbers stay on screen the whole way down. Fixed rather than
+          sticky: the site's overflow-x rule on <body> stops sticky from ever
+          engaging (the header below never pinned for that reason), so the
+          spacer reserves the strip's exact height. Label stacked over number
+          on phones keeps it inside a 320px screen; each half is a full-height
+          tap target. */}
+      <div className="fixed inset-x-0 top-0 z-[60] bg-[var(--color-clinic-navy)] text-white">
+        <div className="mx-auto grid h-[46px] max-w-[1080px] grid-cols-2 divide-x divide-white/15 sm:flex sm:h-[40px] sm:items-center sm:justify-center sm:gap-[28px] sm:divide-x-0 sm:px-8">
+          <span className="hidden text-[11px] font-bold uppercase tracking-[0.12em] text-white/55 sm:inline">
+            Call us
+          </span>
+          {LOCATIONS.map((loc) => (
+            <a
+              key={loc.phoneTel}
+              href={`tel:${loc.phoneTel}`}
+              className="flex flex-col items-center justify-center gap-[2px] transition-colors hover:text-[#aedee0] sm:h-full sm:flex-row sm:gap-[8px]"
+            >
+              <span className="flex items-center gap-[5px] text-[11px] font-bold uppercase leading-[14px] tracking-[0.12em] text-[#aedee0]">
+                <Phone className="h-[12px] w-[12px]" aria-hidden />
+                {loc.city}
+              </span>
+              <span className="whitespace-nowrap text-[13px] font-semibold leading-[18px] tabular-nums">
+                {loc.phoneDisplay}
+              </span>
+            </a>
+          ))}
+        </div>
+      </div>
+      <div className="h-[46px] sm:h-[40px]" aria-hidden />
+
       {/* Minimal header (no full nav — keeps ad traffic focused) */}
-      <header className="sticky top-0 z-50 border-b border-[rgba(35,32,29,0.08)] bg-white/90 backdrop-blur">
+      <header className="border-b border-[rgba(35,32,29,0.08)] bg-white">
         <div className="mx-auto flex max-w-[1080px] items-center justify-between px-5 py-[13px] md:px-8">
           <Link href="/" aria-label="Reverse Aesthetics home" className="shrink-0">
             <Image
@@ -373,12 +404,16 @@ export default function LandingPage({ service }: { service: LpService }) {
                 Reverse
                 <span className="font-extrabold text-[#aedee0]">Aesthetics</span>
               </span>
-              <div className="mt-[12px] grid gap-[6px] text-[13px] text-white/70">
+              <div className="mt-[12px] grid gap-[10px] text-[13px] text-white/70">
                 {LOCATIONS.map((loc) => (
                   <span key={loc.city} className="flex items-start gap-[8px]">
                     <MapPin className="mt-[2px] h-[14px] w-[14px] shrink-0 text-[#aedee0]" aria-hidden />
                     <span>
                       <strong className="text-white/90">{loc.city}:</strong> {loc.address}
+                      <br />
+                      <a href={`tel:${loc.phoneTel}`} className="text-white/85 underline-offset-2 hover:text-white hover:underline">
+                        {loc.phoneDisplay}
+                      </a>
                     </span>
                   </span>
                 ))}
@@ -388,9 +423,6 @@ export default function LandingPage({ service }: { service: LpService }) {
               <a href={wa} target="_blank" rel="noreferrer" className="inline-flex h-[42px] items-center justify-center gap-[8px] rounded-full bg-[var(--color-clinic-teal)] px-[20px] text-[11px] font-bold uppercase tracking-[0.09em] text-white">
                 <WhatsAppIcon variant="mono" className="h-[14px] w-[14px]" />
                 WhatsApp
-              </a>
-              <a href={`tel:${PHONE_TEL}`} className="text-[13px] text-white/70 hover:text-white">
-                {PHONE_DISPLAY}
               </a>
             </div>
           </div>
